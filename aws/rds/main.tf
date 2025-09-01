@@ -7,10 +7,12 @@ locals {
 }
 
 resource "aws_db_subnet_group" "this" {
-  count = var.replicate_source_db == null ? 1 : 0
+  count = (
+    var.replicate_source_db == null || (var.replicate_source_db != null && var.db_subnet_ids != null)
+  ) ? 1 : 0
 
   description = "Subnet group for ${local.db_identifier} DB instance"
-  subnet_ids  = var.vpc.subnets
+  subnet_ids  = var.db_subnet_ids != null ? var.db_subnet_ids : var.vpc.subnets
 }
 
 moved {
@@ -54,8 +56,7 @@ resource "aws_db_instance" "this" {
   auto_minor_version_upgrade      = var.auto_minor_version_upgrade
   allow_major_version_upgrade     = var.allow_major_version_upgrade
   maintenance_window              = var.maintenance_window
-
-
+  
   db_subnet_group_name = try(aws_db_subnet_group.this[0].id, null)
 
   monitoring_interval = var.monitoring_interval
@@ -73,7 +74,8 @@ resource "aws_db_instance" "this" {
 
   lifecycle {
     ignore_changes = [
-      engine_version
+      engine_version,
+      replicate_source_db
     ]
   }
 }

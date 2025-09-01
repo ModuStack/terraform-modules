@@ -32,6 +32,11 @@ module "db" {
   final_snapshot_identifier   = "test-db-instance-final-snapshot"
   deletion_protection         = false
 
+  #read_replica configurations
+  db_subnet_ids = [public_subnets_ids]
+  #if you provide the RDS name directly will give you error if read replica need to be in a public subnet while keeping primary in private subnet
+  replicate_source_db = "primary_db_arn"
+
   tags = {
     Name = "Test DB instance"
   }

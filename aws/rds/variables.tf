@@ -184,3 +184,9 @@ variable "maintenance_window" {
   type    = string
   default = null
 }
+
+variable "db_subnet_ids" {
+  type        = list(string)
+  description = "Optional list of subnet IDs to create a custom DB subnet group."
+  default     = null
+}
